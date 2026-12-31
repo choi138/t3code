@@ -174,6 +174,17 @@ export const NATIVE_WORKSPACE_TAB_SLOTS = [
   "settings",
 ] as const;
 
+/**
+ * What the header menu lists while a host app draws the tab bar. The first tab is the home the
+ * others go back to, so its own menu leaves it out.
+ */
+export function hostedWorkspaceTabs(
+  enabled: readonly WorkspaceTab[],
+  open: WorkspaceTab | "settings",
+): readonly (WorkspaceTab | "settings")[] {
+  return [...(open === enabled[0] ? enabled.slice(1) : enabled), "settings"];
+}
+
 export function workspaceTabForNativeSlot(order: readonly WorkspaceTab[], slot: string) {
   if (slot === "settings") return "settings";
   const index = NATIVE_WORKSPACE_TAB_SLOTS.findIndex((candidate) => candidate === slot);

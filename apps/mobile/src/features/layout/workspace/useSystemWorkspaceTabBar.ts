@@ -1,9 +1,11 @@
 import { isDuoDevice } from "../../../lib/device-type";
+import { use } from "react";
 import { Platform } from "react-native";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { useDeviceType, useNativeLayoutMetrics } from "../../../native/native-layout-metrics";
 import { useWorkspaceTabControls, useWorkspaceTabsSelector } from "./WorkspaceTabsContext";
+import { WorkspaceTabBarHostContext } from "./workspace-tab-bar-host";
 import { workspaceUsesColumns } from "./workspace-tabs-state";
 
 function useWorkspacePage() {
@@ -39,15 +41,23 @@ export function useCompactWorkspaceTabs() {
   );
 }
 
+/** The app whose own bar replaces the compact workspace tab bar, if there is one. */
+export function useWorkspaceTabBarHost() {
+  const host = use(WorkspaceTabBarHostContext);
+  return useCompactWorkspaceTabs() ? host : null;
+}
+
 /** The workspace tab bar floats with compose beside it. Before iOS 26 UITabBar is opaque and
  * full width, so it sits flush and compose stays in the header. */
 export function useFloatingWorkspaceTabs() {
   const { layout } = useAdaptiveWorkspaceLayout();
   const deviceType = useDeviceType();
   const compactTabs = useCompactWorkspaceTabs();
+  const tabBarHost = useWorkspaceTabBarHost();
   return (
-    NATIVE_LIQUID_GLASS_SUPPORTED &&
-    (compactTabs || (deviceType === "pad" && !layout.usesSplitView))
+    tabBarHost !== null ||
+    (NATIVE_LIQUID_GLASS_SUPPORTED &&
+      (compactTabs || (deviceType === "pad" && !layout.usesSplitView)))
   );
 }
 

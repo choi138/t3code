@@ -31,7 +31,11 @@ import {
   WorkspaceSlotOptionsContext,
 } from "../../../native/v5-workspace-context";
 import type { NativeLayoutMetrics } from "../../../lib/reserved-regions";
-import { useCompactWorkspaceTabs, useSystemWorkspaceTabBar } from "./useSystemWorkspaceTabBar";
+import {
+  useCompactWorkspaceTabs,
+  useSystemWorkspaceTabBar,
+  useWorkspaceTabBarHost,
+} from "./useSystemWorkspaceTabBar";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { WorkspaceTabDock } from "./WorkspaceTabDock";
@@ -170,6 +174,11 @@ export function WorkspaceNativeTabs(props: {
   const systemTabBar = useSystemWorkspaceTabBar();
   const deviceType = useDeviceType();
   const compactTabs = useCompactWorkspaceTabs();
+  const onHostBarVisibleChange = useWorkspaceTabBarHost()?.onBarVisibleChange;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the host app draws its bar outside this tree, and it must leave with the push and return with the list
+  useLayoutEffect(() => {
+    onHostBarVisibleChange?.(!props.hidden);
+  }, [onHostBarVisibleChange, props.hidden]);
   const { layout } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
   // The tabs belong to the sidebar; over a page with the sidebar hidden they'd cover the composer.

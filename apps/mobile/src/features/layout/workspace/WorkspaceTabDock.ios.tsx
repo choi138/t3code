@@ -1,14 +1,20 @@
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
 import { requireNativeView } from "expo";
 import { View, useWindowDimensions, type NativeSyntheticEvent, type ViewProps } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { nativeSidebarColumnWidth } from "../../../lib/layout";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useNavigationTabOrder, useHiddenNavigationTabs } from "./navigation-tabs";
 import { useWorkspaceTabs } from "./WorkspaceTabsContext";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
-import { useFloatingWorkspaceTabs, useSidebarWorkspaceTabs } from "./useSystemWorkspaceTabBar";
+import {
+  useFloatingWorkspaceTabs,
+  useSidebarWorkspaceTabs,
+  useWorkspaceTabBarHost,
+} from "./useSystemWorkspaceTabBar";
 import { useWorkspaceCompose } from "./useWorkspaceCompose";
+import { HOSTED_COMPOSE } from "./workspace-tab-bar-host";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 
 const NativeSidebarTabBar = requireNativeView<
@@ -24,6 +30,8 @@ const NativeSidebarTabBar = requireNativeView<
     onCompose: () => void;
   }
 >("T3NativeControls", "SidebarTabBar");
+
+const NO_TABS: readonly string[] = [];
 
 /**
  * The workspace tab bar wherever it's drawn. A sidebar column hosts it so it slides with the
@@ -56,6 +64,28 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
           : windowWidth;
   // UIKit loses accessible names when updating nil-titled items in place.
   const tabBarKey = tabs.join(":");
+  const insets = useSafeAreaInsets();
+  const tabBarHost = useWorkspaceTabBarHost();
+  if (tabBarHost)
+    return compose ? (
+      <NativeSidebarTabBar
+        tabs={NO_TABS}
+        selectedTab=""
+        selectedColor={colors["--color-primary"]}
+        appearance={colorScheme}
+        showsCompose
+        composeLabel={compose.label}
+        onCompose={() => compose.onPress()}
+        onSelectionChange={() => {}}
+        style={{
+          position: "absolute",
+          right: HOSTED_COMPOSE.edge,
+          bottom: insets.bottom + tabBarHost.barHeight + HOSTED_COMPOSE.gap,
+          width: HOSTED_COMPOSE.size,
+          height: HOSTED_COMPOSE.size,
+        }}
+      />
+    ) : null;
   return (
     <View
       pointerEvents="box-none"

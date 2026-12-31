@@ -7,7 +7,10 @@ import { AppBar } from "../../../components/ui/AppBar";
 import { ScreenContent as SettingsScreenContent } from "../../../components/ui/ScreenContent";
 import { useWorkspaceTabControls } from "../../layout/workspace/WorkspaceTabsContext";
 import { useDeviceType } from "../../../native/native-layout-metrics";
-import { useCompactWorkspaceTabs } from "../../layout/workspace/useSystemWorkspaceTabBar";
+import {
+  useCompactWorkspaceTabs,
+  useWorkspaceTabBarHost,
+} from "../../layout/workspace/useSystemWorkspaceTabBar";
 import { useSettingsPageBack } from "../useSettingsPageBack";
 import {
   ScreenScrollViewBottomInset,
@@ -29,6 +32,7 @@ export function SettingsScreen(
   const workspace = useWorkspaceTabControls();
   const deviceType = useDeviceType();
   const compactTabs = useCompactWorkspaceTabs();
+  const tabBarHeight = useWorkspaceTabBarHost()?.barHeight ?? 0;
   const back = useSettingsPageBack();
   const cover = deviceType === "duo-folded";
   // Opened as a workspace tab, the Settings list has nothing to go back to.
@@ -49,7 +53,9 @@ export function SettingsScreen(
         guardBack={props.guardBack}
         hideBottomBorder
       />
-      <ScreenScrollViewBottomInset value={deviceType === "pad" || compactTabs ? 80 : 0}>
+      <ScreenScrollViewBottomInset
+        value={deviceType === "pad" || compactTabs ? 80 + (workspaceRoot ? tabBarHeight : 0) : 0}
+      >
         <ScreenScrollViewSurface value={surfaceClassName}>
           <SettingsScreenContent>{props.children}</SettingsScreenContent>
         </ScreenScrollViewSurface>

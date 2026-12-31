@@ -41,7 +41,12 @@ final class T3SidebarTabBarView: ExpoView, UITabBarDelegate {
   private lazy var tabBarTrailing = tabBar.trailingAnchor.constraint(equalTo: trailingAnchor)
   private var itemsByTab: [String: UITabBarItem] = [:]
   var tabs = ["threads", "pullRequests", "issues", "usage", "settings"] {
-    didSet { if tabs != oldValue { updateItems() } }
+    didSet {
+      guard tabs != oldValue else { return }
+      updateItems()
+      tabBar.isHidden = tabs.isEmpty
+      setNeedsLayout()
+    }
   }
   var selectedTab = "threads" { didSet { updateSelection() } }
   var selectedColor: UIColor = .systemBlue { didSet { tabBar.tintColor = selectedColor } }
@@ -139,8 +144,14 @@ final class T3SidebarTabBarView: ExpoView, UITabBarDelegate {
     updateSelection()
   }
 
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    // Without tabs the view is the compose button alone, at the size its parent gives it.
+    if tabs.isEmpty { composeButton.frame = bounds }
+  }
+
   private func layoutCompose(alongside frame: CGRect) {
-    guard showsCompose, frame.height > 0 else { return }
+    guard showsCompose, !tabs.isEmpty, frame.height > 0 else { return }
     let row = convert(frame, from: tabBar)
     let size = row.height + 8
     composeButton.frame = CGRect(x: row.maxX + 16, y: row.midY - size / 2, width: size, height: size)

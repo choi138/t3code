@@ -6,6 +6,7 @@ import { WorkspaceExtraTab } from "./WorkspaceExtraTab";
 import { WorkspaceSettingsList } from "../../settings/SettingsRouteScreen";
 import { WorkspaceSectionToolbar, useSectionHeaderCompose } from "./WorkspaceSectionToolbar";
 import { Toolbar } from "../../../components/ui/Toolbar";
+import { createNativeHeaderMenu } from "../../../components/ui/nativeHeaderMenu.ios";
 import { useNavigation } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
 import { use } from "react";
@@ -49,10 +50,16 @@ import {
   useCompactWorkspaceTabs,
   useSidebarWorkspaceTabs,
   useSystemWorkspaceTabBar,
+  useWorkspaceTabBarHost,
 } from "./useSystemWorkspaceTabBar";
+import { useHostedWorkspaceTabs } from "./useHostedWorkspaceTabs";
+import { HOSTED_COMPOSE } from "./workspace-tab-bar-host";
 import { openSettings } from "../../settings/settings-navigation";
 
 const TAB_TITLES = WORKSPACE_TAB_LABELS;
+// What the glass groups around back and the menu add to the header's per-button estimate. A wider
+// title would take the menu's taps.
+const HOSTED_HEADER_GROUPS_WIDTH = 40;
 
 function WorkspaceRootTitle(props: {
   readonly columnWidth: number;
@@ -61,7 +68,10 @@ function WorkspaceRootTitle(props: {
   const gt = useGT();
   const m = useMessages();
   const { state, settingsOpen } = useWorkspaceTabs()!;
-  const maxWidth = Math.max(0, props.columnWidth - (use(HeaderItemsWidthContext) ?? 160));
+  const headerItemsWidth =
+    (use(HeaderItemsWidthContext) ?? 160) +
+    (useWorkspaceTabBarHost() ? HOSTED_HEADER_GROUPS_WIDTH : 0);
+  const maxWidth = Math.max(0, props.columnWidth - headerItemsWidth);
   const enabled = useEnabledNavigationTabs();
   const tabTitle = settingsOpen
     ? gt`Settings`
@@ -100,6 +110,8 @@ function WorkspaceRootContent() {
   const deviceType = useDeviceType();
   const systemTabBar = useSystemWorkspaceTabBar();
   const compactTabs = useCompactWorkspaceTabs();
+  const tabBarHost = useWorkspaceTabBarHost();
+  const hostedTabs = useHostedWorkspaceTabs();
   const enabled = useEnabledNavigationTabs();
   const sidebarTabs = useSidebarWorkspaceTabs();
   const sidebarPicker = sidebarTabs === "picker" || (deviceType === "pad" && layout.usesSplitView);
@@ -131,7 +143,12 @@ function WorkspaceRootContent() {
         ? // The column's safe area holds the Duo's search toolbar, but not the sidebar's own tab bar.
           Math.max(insets.bottom + (sidebarPicker ? 64 : 0), keyboardHeight) + 16
         : compactTabs || deviceType === "pad"
-          ? workspaceDockBottomClearance({ bottomInset: insets.bottom, keyboardHeight })
+          ? workspaceDockBottomClearance({
+              // Notices and the selection bar measure from here, 8 points above compose.
+              bottomInset:
+                insets.bottom + (tabBarHost ? tabBarHost.barHeight + HOSTED_COMPOSE.gap + 8 : 0),
+              keyboardHeight,
+            })
           : Math.max(insets.bottom, keyboardHeight) +
             (systemTabBar || sidebarTabs || tab.searchMode !== "resting"
               ? sidebarPicker
@@ -161,6 +178,7 @@ function WorkspaceRootContent() {
             width,
             sidebarNavigation,
             enabled.length,
+            hostedTabs?.onBack !== undefined,
           ]}
           options={{
             title: settingsOpen
@@ -177,7 +195,7 @@ function WorkspaceRootContent() {
             ...(enabled.length === 0
               ? { headerSearchBarOptions: undefined, unstable_headerRightItems: () => [] }
               : {}),
-            unstable_headerLeftItems: () => [],
+            ...(hostedTabs?.onBack ? {} : { unstable_headerLeftItems: () => [] }),
             // Beside a detail column the tab bar names the tab and the detail header the page,
             // so the sidebar keeps the brand.
             headerTitle:
@@ -186,6 +204,17 @@ function WorkspaceRootContent() {
                 : undefined,
           }}
         />
+        {hostedTabs?.onBack ? (
+          <Toolbar placement="left">
+            <Toolbar.Button
+              identifier="workspace-back"
+              accessibilityLabel={gt`Back`}
+              icon="chevron.left"
+              onPress={hostedTabs.onBack}
+              separateBackground
+            />
+          </Toolbar>
+        ) : null}
         <SafeAreaInsetsContext value={compactTabs ? { ...insets, bottom: 0 } : insets}>
           {/* Usage draws its own header, and skips its body itself. */}
           {headerOnly && (settingsOpen || state.selectedTab !== "usage") ? null : settingsOpen ? (
@@ -201,7 +230,13 @@ function WorkspaceRootContent() {
           ) : (
             <WorkspaceExtraTab
               tab={state.selectedTab}
-              headerTrailing={state.selectedTab === "usage" ? usageComposeButton : undefined}
+              headerTrailing={
+                state.selectedTab !== "usage"
+                  ? undefined
+                  : hostedTabs
+                    ? createNativeHeaderMenu(hostedTabs.menu)
+                    : usageComposeButton
+              }
             />
           )}
         </SafeAreaInsetsContext>

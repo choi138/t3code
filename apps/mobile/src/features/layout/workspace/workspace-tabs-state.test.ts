@@ -13,6 +13,7 @@ import {
   floatingTabsMetrics,
 } from "./floating-workspace-tabs";
 import {
+  hostedWorkspaceTabs,
   initialWorkspaceTabsState,
   workspaceTabsReducer,
   type WorkspaceTab,
@@ -49,6 +50,19 @@ describe("workspace root navigation", () => {
       scrollOffset: 240,
       searchMode: "active",
     });
+  });
+
+  it("lists every enabled tab in a host app's menu, and the home tab only away from home", () => {
+    const enabled: readonly WorkspaceTab[] = ["threads", "pullRequests", "issues", "usage"];
+    expect(hostedWorkspaceTabs(enabled, "threads")).toEqual([
+      "pullRequests",
+      "issues",
+      "usage",
+      "settings",
+    ]);
+    expect(hostedWorkspaceTabs(enabled, "usage")).toEqual([...enabled, "settings"]);
+    expect(hostedWorkspaceTabs(enabled, "settings")).toEqual([...enabled, "settings"]);
+    expect(hostedWorkspaceTabs([], "settings")).toEqual(["settings"]);
   });
 });
 
