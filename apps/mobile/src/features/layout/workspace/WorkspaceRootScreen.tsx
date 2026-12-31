@@ -55,11 +55,14 @@ import {
 import { useHostedWorkspaceTabs } from "./useHostedWorkspaceTabs";
 import { HOSTED_COMPOSE } from "./workspace-tab-bar-host";
 import { openSettings } from "../../settings/settings-navigation";
+import { holdLaunchSplashForHomeRows } from "../../home/home-launch-splash";
 
 const TAB_TITLES = WORKSPACE_TAB_LABELS;
 // What the glass groups around back and the menu add to the header's per-button estimate. A wider
 // title would take the menu's taps.
 const HOSTED_HEADER_GROUPS_WIDTH = 40;
+// The iOS splash shows art and fades out, so it waits until Home has drawn something to fade into.
+const releaseLaunchSplash = holdLaunchSplashForHomeRows();
 
 function WorkspaceRootTitle(props: {
   readonly columnWidth: number;
@@ -170,7 +173,10 @@ function WorkspaceRootContent() {
 
   return (
     <WorkspaceTabsContext value={context}>
-      <View className={sidebarPicker ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
+      <View
+        className={sidebarPicker ? "flex-1 bg-drawer" : "flex-1 bg-screen"}
+        onLayout={releaseLaunchSplash}
+      >
         <NativeStackScreenOptions
           optionsVersion={[
             settingsOpen,
