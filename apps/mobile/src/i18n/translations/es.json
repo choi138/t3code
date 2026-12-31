@@ -11050,6 +11050,7 @@
   "f85063dff043ecce": ["Dirección ", ["url"], ". Mostrar los controles del navegador"],
   "c2e9b932ea44799a": "Salir de imagen en imagen",
   "ae2afe28c1d8d481": "Imagen en imagen",
+  "5d6c7ace66a01314": ["Las páginas de localhost requieren ", ["version"], " o posterior."],
   "ca6caf15eddf0fb3": "Se rechazó la subida.",
   "1e1462aa94650d01": "No se pudo guardar la descarga",
   "e0dba26c06830eb7": "Elegir archivos",

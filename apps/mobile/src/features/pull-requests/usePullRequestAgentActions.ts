@@ -5,6 +5,7 @@ import {
   pullRequestAgentThread,
   type PullRequestAgentTask,
 } from "@t3tools/client-runtime/pull-request-agent-tasks";
+import { systemSymbol } from "../../lib/systemSymbol";
 import { pullRequestAgentActions, pullRequestAgentThreadActions } from "./pullRequestAgentTasks";
 import type { PullRequestParams } from "./usePullRequestDiff";
 import { usePullRequestConnected } from "./usePullRequestConnected";
@@ -52,7 +53,7 @@ export function usePullRequestAgentActions(
     return {
       id: task,
       title: action?.title ?? m(msg("Open thread")),
-      image: action?.icon,
+      image: action && systemSymbol(action.icon, Platform.OS, Platform.Version),
       attributes: { disabled: disabled || !links.canAsk || action?.disabled },
       ...(chooseThread ? { subactions } : {}),
     };

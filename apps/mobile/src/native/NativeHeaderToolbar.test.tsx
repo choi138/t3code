@@ -16,6 +16,8 @@ const harness = vi.hoisted(() => ({
   setOptionsCalls: 0,
 }));
 
+vi.mock("react-native", () => ({ Platform: { OS: "ios", Version: "27.0" } }));
+
 // Native headers retain the actions materialized when navigation applies options. Like React
 // Navigation, the header renders again only when the options are no longer shallowly equal.
 vi.mock("@react-navigation/native", async () => {

@@ -3,7 +3,7 @@ import { EnvironmentId } from "@t3tools/contracts";
 import { normalizePreviewUrl } from "@t3tools/shared/preview";
 import { msg, useGT } from "gt-react-native";
 import { useRef, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppText } from "../../components/ui/AppText";
@@ -59,6 +59,11 @@ export function LocalPreviewScreen(props: {
   const [outdated, setOutdated] = useState(false);
   const [debug, setDebug] = useState<string | undefined>(undefined);
   const [unsupported, setUnsupported] = useState<string | null>(null);
+  // On iOS only the system version rules it out, and the native text is English.
+  const unsupportedReason =
+    Platform.OS === "ios"
+      ? gt`Localhost pages need ${{ version: "iOS 17" }} or later.`
+      : unsupported;
   // After a failed load the webview reports no URL, so the address stays on the one asked for.
   const current = (!failed && page?.url) || requested;
 
@@ -151,7 +156,7 @@ export function LocalPreviewScreen(props: {
                   <EmptyState
                     variant="plain"
                     title={gt`This device can't open localhost pages`}
-                    detail={gt`${{ reason: unsupported }} You can still use the streamed browser for this tab.`}
+                    detail={gt`${{ reason: unsupportedReason }} You can still use the streamed browser for this tab.`}
                   />
                 </View>
               </View>

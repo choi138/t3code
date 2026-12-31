@@ -9,7 +9,9 @@ import IconGitPullRequest from "@tabler/icons-react-native/IconGitPullRequest";
 import IconFileDiff from "@tabler/icons-react-native/IconFileDiff";
 import IconRobot from "@tabler/icons-react-native/IconRobot";
 import { SymbolView as ExpoSymbolView } from "expo-symbols";
+import { Platform } from "react-native";
 import { withUniwind } from "uniwind";
+import { systemSymbol } from "../../lib/systemSymbol";
 import type { AppSymbolViewProps } from "./AppSymbol.android";
 
 export type { SFSymbol } from "expo-symbols";
@@ -44,7 +46,12 @@ function AppSymbolView(props: AppSymbolViewProps) {
     );
   }
 
-  return <ExpoSymbolView {...props} name={name as SFSymbol} />;
+  return (
+    <ExpoSymbolView
+      {...props}
+      name={systemSymbol(name, Platform.OS, Platform.Version) as SFSymbol}
+    />
+  );
 }
 
 export const SymbolView = withUniwind(AppSymbolView);

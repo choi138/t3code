@@ -27,12 +27,24 @@ final class T3TunnelWebView: ExpoView, WKNavigationDelegate {
   func setEnvironment(_ environmentId: String) {
     guard self.environmentId == nil else { return }
     self.environmentId = environmentId
+    guard #available(iOS 17.0, *) else { return reportUnsupported() }
     T3EnvironmentProxy.forEnvironment(environmentId).attach(self) { [weak self] port in
       self?.proxyPort = port
       self?.attachWebView()
     }
   }
 
+  /// Before iOS 17 a webview can't use a proxy, so the stand-in host would go out to real DNS.
+  private func reportUnsupported() {
+    // This prop is set before the view can send events.
+    DispatchQueue.main.async { [weak self] in
+      self?.onLoadError([
+        "code": -1, "description": "Localhost pages need iOS 17 or later.", "url": "",
+      ])
+    }
+  }
+
+  @available(iOS 17.0, *)
   private func attachWebView() {
     guard webView == nil, let proxyPort, let environmentId else { return }
     let configuration = WKWebViewConfiguration()
@@ -125,6 +137,7 @@ final class T3TunnelWebView: ExpoView, WKNavigationDelegate {
   func goForward() { webView?.goForward() }
   // After a failed load the webview may show no page or the previous one, so retry what failed.
   func reload() {
+    guard #available(iOS 17.0, *) else { return }
     guard let environmentId else { return reloadPage() }
     T3EnvironmentProxy.forEnvironment(environmentId).ensureListening { [weak self] _ in
       self?.reloadPage()
@@ -267,6 +280,7 @@ private final class T3EnvironmentProxy {
   private var waiting: [(UInt16) -> Void] = []
   private var dataStore: WKWebsiteDataStore?
 
+  @available(iOS 17.0, *)
   func store(proxyPort: UInt16) -> WKWebsiteDataStore {
     if let dataStore { return dataStore }
     let store = WKWebsiteDataStore.nonPersistent()
